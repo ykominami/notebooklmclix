@@ -1,0 +1,1 @@
+`docs\req\consideration`の下に存在する`req_first.md`,`req_base.md`を読み込み、制約を守りつつ、やりたいことを実現するアーキテクチャを`req_arch.md`に作成して。

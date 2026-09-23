@@ -1,0 +1,1 @@
+C:/Users/ykomi/.agents/rules/om_MCP.md

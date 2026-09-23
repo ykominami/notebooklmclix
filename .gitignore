@@ -5,4 +5,17 @@ s_*.json
 .kiro/
 .claude/
 .cursor/
+.github/hooks/
 .github/instructions/
+.github/instructions.md
+skills_list.csv
+skills_list.tsv
+skills_list.yml
+skills_list.yaml
+skills_list.json
+skills_list.jsonl
+skills_list.jsonl.gz
+skills_list.jsonl.bz2
+skills_list.jsonl.xz
+skills_list.jsonl.lzma
+skills_list.jsonl.lz4

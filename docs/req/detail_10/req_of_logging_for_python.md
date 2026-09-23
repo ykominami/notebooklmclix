@@ -1,0 +1,1 @@
+../../_data/template/req/detail/python3/req_of_logging_for_python.md

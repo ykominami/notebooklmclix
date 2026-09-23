@@ -1,0 +1,1 @@
+`docs\req\consideration_9\req_arch.md` に従い、このファイルと同じ階層に存在する`req_*.md` の要求定義を修正して

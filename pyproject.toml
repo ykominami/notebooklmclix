@@ -56,3 +56,7 @@ max-complexity = 15
 [tool.ruff.lint.per-file-ignores]
 "src/notebooklmclix/orchestrator.py" = ["PLR0915", "PLR0912", "PLR0911", "C901"]
 "src/notebooklmclix/planner.py" = ["PLR0915", "PLR0912", "C901"]
+"src/notebooklmclix/command_report.py" = ["PLR0912", "C901"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/notebooklmclix"]

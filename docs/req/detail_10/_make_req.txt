@@ -1,1 +1,1 @@
-`docs\req\consideration_10\req_arch.md` に従い、このファイルと同じ階層に存在する`req_*.md` の要求定義を修正して
+`docs\req\consideration_10\req_arch.md` と、 このファイルと同じ階層に存在する `req_of_sub_command.md` に従い、このファイルと同じ階層に存在する `req_of_file_and_dir.md` 、 `req_of_terms.md` の要求定義を修正して

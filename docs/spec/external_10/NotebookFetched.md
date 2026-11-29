@@ -1,98 +1,85 @@
 # 外部仕様書 — `NotebookFetched` クラス
 
-**完全修飾名**: `notebooklmclix.notebook_fetched.NotebookFetched`
+**完全修飾名**: notebooklmclix.notebookfetched.NotebookFetched
 **種別**: 通常クラス
 
-本書は Python CLI クラスフレームワーク、[req_of_file_and_dir.md](../detail_10/req_of_file_and_dir.md)、[req_of_terms.md](../detail_10/req_of_terms.md)、および `yklibpy` の `Storex` 外部仕様に基づく。現行アプリ実装は根拠としない。
+本書は Python CLI クラスフレームワーク規則、要求定義（`req_of_terms` / `req_of_file_and_dir` / `req_of_sub_command` / `req_inner_arch` / `req_of_logging`）、および `yklibpy` 外部仕様に基づく。現行実装・ソースコードを正としない。
+
+## 未確定事項
+
+| 項目 | 採用した案 | 他の候補 |
+|---|---|---|
+| YAML 内部キー構造 | 要求 6 章の必須情報を失わない範囲で実装が定めてよい | スキーマを本仕様で固定 |
 
 ## 1. 概要
 
-取得済Notebookメタデータ報告。出どころは `notebook_metadata/` の最新世代。
+`取得済Notebookメタデータ報告` ファイル（`notebook_fetched.yml`）を読み書きするファイル処理クラス。記録内容: 最新世代メタデータ由来の一覧。
 
-利用者: `CommandReport`
+利用者: `WorkspaceManager` / `OriginalStore` / `Planner` / `Reporter` / `CommandReport` など。
 
-責務外: 未取得報告を正本から作ること
+責務外: NLM_PY 呼び出し、ディレクトリ階層の採番方針そのもの。
 
 ## 2. フレームワーク上の位置付け
 
-クラス名は `<file_dir_config>` のファイル名を PascalCase へ変換し、衝突時は親を接頭辞にした `NotebookFetched` である。ファイル名 `notebook_fetched.yml`。
-本規則（インスタンスメソッド禁止）の対象外であり、パスを保持するためインスタンスメソッドを定義してよい。
+`<FilePascalCase>`。ファイル名を `PascalCase` へ変換（衝突時は接頭辞／`File` 接尾／`Generation`）。`config.yaml` は `<excl_file>` のため本クラス群に含めない。インスタンスメソッドを定義してよい。
 
 ## 3. 依存関係
 
 | 依存先 | 関係 | 用途 |
-|--------|------|------|
-| `Reports` | 参照 | 親 |
-| `yklibpy.db.storex.Storex` | 委譲 | YAML |
+|---|---|---|
+| `Reports` | 参照 | 親ディレクトリ |
+| `pathlib.Path` | 参照 | パス |
+| YAML ライブラリ | 参照 | UTF-8（BOM 無し）読み書き |
 
 ## 4. 公開属性・定数
 
 | 名前 | 種別 | 型 | 既定値または値域 | 意味 | 変更可否 |
-|------|------|----|------------------|------|----------|
-| `path` | インスタンス属性 | `pathlib.Path` | コンストラクタ引数 | 対象ファイル | 参照可 |
+|---|---|---|---|---|---|
+| `path` | インスタンス属性 | `Path` | コンストラクタ引数 | 対象ファイルパス | 参照可 |
 
 ## 5. 公開メソッド一覧
 
 | 名前 | 種別 | 概要 |
-|------|------|------|
+|---|---|---|
 | `__init__` | インスタンス | パスを保持する |
-| `exists` | インスタンス | 存在判定 |
-| `load` | インスタンス | YAML を読む |
-| `save` | インスタンス | YAML を書く |
+| `read` | インスタンス | YAML を読み辞書等を返す |
+| `write` | インスタンス | YAML を書く（規則: 同一 Workspace 内の再計算による上書き可） |
 
 ## 6. 公開メソッド仕様
 
 ### 6.1 `__init__`
 
-**シグネチャ**: `__init__(self, path: pathlib.Path) -> None`
+**シグネチャ**: `__init__(path: Path) -> None`
 
-引数: `path` — 対象ファイル。`None` 不可。処理: パスを保持する。
+### 6.2 `read`
 
-### 6.2 `exists`
+**シグネチャ**: `read() -> dict | list | None`
 
-**シグネチャ**: `exists(self) -> bool`
+処理: UTF-8（BOM 無し）で YAML を読む。不存在時の扱いは呼び出し側契約に従う。
 
-### 6.3 `load`
+### 6.3 `write`
 
-**シグネチャ**: `load(self) -> dict[str, Any]`
+**シグネチャ**: `write(data: dict | list) -> None`
 
-前提条件: ファイルが存在すること。
-
-戻り値: UTF-8（BOM 無し）YAML。内部キーは実装で定めてよいが、[req_of_file_and_dir.md](../detail_10/req_of_file_and_dir.md) 第 6 章の情報は失われてはならない。
-
-例外・エラー: 不存在・読込失敗は例外を伝播する。
-
-### 6.4 `save`
-
-**シグネチャ**: `save(self, data: dict[str, Any]) -> None`
-
-引数: `data` — `None` 不可。
-
-処理: 親ディレクトリを作成し UTF-8（BOM 無し）YAML（`.yml`）で書く。観察・計画・進捗・報告は同一 Workspace 内の再計算による上書きを許す。
+処理: UTF-8（BOM 無し）で書く。世代ファイルは追加のみ。観察・計画・進捗・報告は同一 Workspace 内再計算の上書きを許す。
 
 ## 7. 入出力・永続化
 
-対象は 1 つの `.yml`。実 I/O は `Storex` に委譲してよい。リモート操作はしない。
-
-## 9. 不変条件・状態遷移
-
-`path` の拡張子は `.yml`。文字符号化は UTF-8（BOM 無し）。
+| 種別 | 対象 |
+|---|---|
+| ファイル | `notebook_fetched.yml`（親: `Reports`） |
+| 記録内容 | 最新世代メタデータ由来の一覧 |
 
 ## 10. エラー処理・終了コード
 
 | 事象 | 挙動 | 終了コード |
-|------|------|------------|
-| 公開メソッドの呼び出し | プロセスは終了しない。失敗は例外 | なし |
+|---|---|---|
+| 読書き失敗 | 呼び出し元へ失敗を返す | 呼び出し元が `1` 等へ写す |
 
 ## 11. 実装上の対応（参考）
 
 本節は実装を拘束しない。
 
 | 役割 | クラス・モジュール |
-|------|-------------------|
-| ファイル処理 | `notebooklmclix.notebook_fetched` |
-
-## 本仕様書で定義する事項
-
-- クラス名の衝突回避（親ディレクトリ／役割の接頭辞、世代ファイルの `Generation`、Workspace記録の `WorkspacesFile`）
-- 公開メソッド `ensure` / `exists` / `load` / `save` / `append` / `latest_workspace_id`（該当クラスのみ）
+|---|---|
+| ファイル処理 | `src/notebooklmclix/notebookfetched.py` |

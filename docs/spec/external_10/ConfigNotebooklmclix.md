@@ -1,84 +1,88 @@
 # 外部仕様書 — `ConfigNotebooklmclix` クラス
 
-**完全修飾名**: `notebooklmclix.config_notebooklmclix.ConfigNotebooklmclix`
+**完全修飾名**: notebooklmclix.confignotebooklmclix.ConfigNotebooklmclix
 **種別**: 通常クラス
 
-本書は Python CLI クラスフレームワーク、[req_of_file_and_dir.md](../detail_10/req_of_file_and_dir.md)、および `yklibpy` 外部仕様に基づく。現行アプリ実装は根拠としない。
+本書は Python CLI クラスフレームワーク規則、要求定義（`req_of_terms` / `req_of_file_and_dir` / `req_of_sub_command` / `req_inner_arch` / `req_of_logging`）、および `yklibpy` 外部仕様に基づく。現行実装・ソースコードを正としない。
+
+## 未確定事項
+
+| 項目 | 採用した案 | 他の候補 |
+|---|---|---|
+| パス解決の詳細型 | `pathlib.Path` を公開属性として保持 | 文字列のみ |
 
 ## 1. 概要
 
-コンフィグディレクトリ（Windows: `%APPDATA%/notebooklmclix/`。Unix 系: `~/.config/notebooklmclix/`）を扱う。
+`コンフィグディレクトリ`（`Windows: `%APPDATA%/notebooklmclix/` / Unix: `~/.config/notebooklmclix/``）を処理するディレクトリクラス。親ディレクトリの作成を含む存在確認・作成・パス解決を担当する。
 
-利用者: `CommandSetup`、`Notebooklmclix`。
+利用者: `CommandSetup` / `CommandReport` / `WorkspaceManager` / `OriginalStore` / `Planner` / `Reporter` など I/O を行うクラス。
 
-責務外: `config.yaml` の内容（除外ファイルのため対応クラスなし）。リモート操作。
+責務外: YAML 内容の解釈、NLM_PY 呼び出し、成果物の複製。
 
 ## 2. フレームワーク上の位置付け
 
-ディレクトリ名 `notebooklmclix` が `Notebooklmclix` と衝突するため、親（コンフィグ配置）を接頭辞にした。インスタンスメソッドを定義してよい。
+`<DirPascalCase>`。ディレクトリ名を `PascalCase` へ変換した名前（衝突時は親接頭辞）。インスタンスメソッドを定義してよい。基底クラスは無し。
 
 ## 3. 依存関係
 
 | 依存先 | 関係 | 用途 |
-|--------|------|------|
-| `AppConfigx` | 参照 | プロジェクト名 |
-| `yklibpy.db.appstore.AppStore` | 参照 | OS 別コンフィグ根 |
-| `pathlib.Path` | 参照 | パス |
+|---|---|---|
+| `pathlib.Path` | 参照 | パス操作 |
+| `（OS コンフィグルート）` | 参照 | 親ディレクトリ（論理） |
+| `AppConfigx` | 参照 | パス断片・既定値 |
 
 ## 4. 公開属性・定数
 
 | 名前 | 種別 | 型 | 既定値または値域 | 意味 | 変更可否 |
-|------|------|----|------------------|------|----------|
-| `path` | インスタンス属性 | `pathlib.Path` | コンストラクタ引数 | 対象ディレクトリ | 参照可 |
+|---|---|---|---|---|---|
+| `path` | インスタンス属性 | `Path` | コンストラクタ引数 | 当該ディレクトリの絶対パス | 参照可 |
 
 ## 5. 公開メソッド一覧
 
 | 名前 | 種別 | 概要 |
-|------|------|------|
+|---|---|---|
 | `__init__` | インスタンス | パスを保持する |
-| `ensure` | インスタンス | 無ければ作成する |
-| `exists` | インスタンス | 存在判定 |
+| `ensure_exists` | インスタンス | 親を含めディレクトリを作成する |
+| `exists` | インスタンス | 存在可否を返す |
 
 ## 6. 公開メソッド仕様
 
 ### 6.1 `__init__`
 
-**シグネチャ**: `__init__(self, path: pathlib.Path) -> None`
+**シグネチャ**: `__init__(path: Path) -> None`
 
-引数: `path` — `None` 不可。処理: パスを保持し、この時点では作成しない。
+処理: `path` を保持する。
 
-### 6.2 `ensure`
+### 6.2 `ensure_exists`
 
-**シグネチャ**: `ensure(self) -> None`
+**シグネチャ**: `ensure_exists() -> None`
 
-処理: 無ければ親を含めて作成する。既存なら何もしない。例外: `OSError` を伝播する。
+処理: 必要な親ディレクトリを含め作成する（`req_of_file_and_dir` の作成規則）。
+
+副作用: ファイルシステム上にディレクトリを作成し得る。
 
 ### 6.3 `exists`
 
-**シグネチャ**: `exists(self) -> bool`
+**シグネチャ**: `exists() -> bool`
+
+処理: ディレクトリの存在可否を返す。
 
 ## 7. 入出力・永続化
 
-ディレクトリ作成のみ。`config.yaml` は `AppStore` が扱う。
-
-## 9. 不変条件・状態遷移
-
-`ensure` は既存エントリを削除しない。
+| 種別 | 対象 |
+|---|---|
+| ディレクトリ | `Windows: `%APPDATA%/notebooklmclix/` / Unix: `~/.config/notebooklmclix/`` |
 
 ## 10. エラー処理・終了コード
 
 | 事象 | 挙動 | 終了コード |
-|------|------|------------|
-| 公開メソッドの呼び出し | プロセスは終了しない | なし |
+|---|---|---|
+| 作成失敗 | 呼び出し元へ失敗を返す／例外を伝播 | 呼び出し元が `1` 等へ写す |
 
 ## 11. 実装上の対応（参考）
 
 本節は実装を拘束しない。
 
 | 役割 | クラス・モジュール |
-|------|-------------------|
-| コンフィグディレクトリ | `notebooklmclix.config_notebooklmclix` |
-
-## 本仕様書で定義する事項
-
-- ディレクトリ名 `notebooklmclix` とアプリ調停クラスの衝突を、接頭辞 `Config` で回避する
+|---|---|
+| ディレクトリ処理 | `src/notebooklmclix/confignotebooklmclix.py` |

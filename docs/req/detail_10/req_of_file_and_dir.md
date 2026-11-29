@@ -2,7 +2,7 @@
 
 **文書 ID**: `req_of_file_and_dir`
 
-本書は 〈コマンド〉 が読み書きするディレクトリとファイルを、論理名・実名・記録内容の三点で定義する。用語は [req_of_terms.md](req_of_terms.md) に従い、上位要求は [../consideration_10/req_arch.md](../consideration_10/req_arch.md) とする。
+本書は 〈コマンド〉 が読み書きするディレクトリとファイルを、論理名・実名・記録内容の三点で定義する。用語は [req_of_terms.md](req_of_terms.md) に従い、上位要求は [../consideration_10/req_arch.md](../consideration_10/req_arch.md) とする。サブコマンドの処理順序は [req_of_sub_command.md](req_of_sub_command.md) に従う。
 
 ---
 

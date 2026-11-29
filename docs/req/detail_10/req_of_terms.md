@@ -2,7 +2,7 @@
 
 **文書 ID**: `req_of_terms`
 
-本書は詳細要求（`req_of_*.md`）で用いる用語を定義する。上位要求は [../consideration_10/req_arch.md](../consideration_10/req_arch.md) とし、本書はそれに反しない。
+本書は詳細要求（`req_of_*.md`）で用いる用語を定義する。上位要求は [../consideration_10/req_arch.md](../consideration_10/req_arch.md) とし、本書はそれに反しない。サブコマンドは [req_of_sub_command.md](req_of_sub_command.md) に従う。
 
 ## 1. 全体
 

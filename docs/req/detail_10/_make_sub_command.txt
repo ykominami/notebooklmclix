@@ -1,0 +1,2 @@
+`docs\req\consideration_10\req_arch.md` に基づき、CLI のサブコマンド分割とオプション名を決定し、このファイルと同階層に存在する `req_of_sub_command.md` を修正して
+

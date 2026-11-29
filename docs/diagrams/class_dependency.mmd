@@ -1,1 +1,137 @@
+classDiagram
+    %% 継承: AppConfigx(AppConfig), Command*(Command) は外部(yklibpy)基底のため矢印省略
+    class Notebooklmclix
+    class Clix
+    class AppConfigx
+    class CommandSetup
+    class CommandFetch
+    class CommandReport
+    class Orchestrator
+    class Fetcher
+    class Planner
+    class Reporter
+    class OriginalStore
+    class WorkspaceManager
+    class ConfigNotebooklmclix
+    class User
+    class Statistics
 
+    class Store
+    class StoreNotebooks
+    class StoreNotebook
+    class StoreSources
+    class StoreSource
+    class NotebookMetadata
+    class NotebookMetadataGeneration
+    class NotebookSummary
+    class NotebookSummaryGeneration
+    class SourceContent
+    class SourceContentGeneration
+    class SourceFulltext
+    class SourceFulltextGeneration
+
+    class Workspaces
+    class Workspace
+    class WorkspaceNotebooks
+    class WorkspaceNotebook
+    class WorkspaceSources
+    class WorkspacesFile
+    class Plans
+    class Reports
+    class NotebookList
+    class NotebookListTemp
+    class NotebookProgress
+    class NotebookRelation
+    class SourceList
+    class SourceListTemp
+    class SourceProgress
+
+    class NotebookCandidates
+    class NotebookCandidatesUpdated
+    class NotebookPlan
+    class SourceCandidates
+    class SourceCandidatesUpdated
+    class SourcePlan
+    class PlanReport
+    class ExecutionReport
+    class NotebookFetched
+    class NotebookUnfetched
+    class SourceFetched
+    class SourceUnfetched
+
+    Notebooklmclix ..> AppConfigx : AppStore生成
+    Notebooklmclix ..> Clix : 引数解析
+    Notebooklmclix ..> CommandSetup : 振り分け
+    Notebooklmclix ..> CommandFetch : 振り分け
+    Notebooklmclix ..> CommandReport : 振り分け
+
+    CommandSetup ..> AppConfigx : パス取得
+    CommandSetup ..> ConfigNotebooklmclix : ensure_exists
+    CommandSetup ..> User : ユーザ作成
+    CommandSetup ..> Store : ensure_exists
+    CommandSetup ..> Workspaces : ensure_exists
+
+    CommandFetch ..> AppConfigx : 設定パス
+    CommandFetch ..> Orchestrator : run
+
+    CommandReport ..> AppConfigx : パス取得
+    CommandReport ..> WorkspaceManager : 最新WS取得
+    CommandReport ..> OriginalStore : inspect_keys
+    CommandReport ..> NotebookList : 読込
+    CommandReport ..> SourceList : 読込
+    CommandReport ..> Statistics : 書込
+    CommandReport ..> NotebookFetched : 書込
+    CommandReport ..> NotebookUnfetched : 書込
+    CommandReport ..> SourceFetched : 書込
+    CommandReport ..> SourceUnfetched : 書込
+
+    Orchestrator ..> AppConfigx : パス取得
+    Orchestrator ..> Fetcher : nlm取得
+    Orchestrator ..> WorkspaceManager : WS管理
+    Orchestrator ..> OriginalStore : 世代保存
+    Orchestrator ..> Planner : 計画作成
+    Orchestrator ..> Reporter : レポート出力
+
+    Fetcher ..> AppConfigx : 設定参照
+
+    OriginalStore ..> Store : ensure_exists
+    OriginalStore ..> StoreNotebooks : ensure_exists
+    OriginalStore ..> StoreNotebook : ensure_exists
+    OriginalStore ..> StoreSources : ensure_exists
+    OriginalStore ..> StoreSource : ensure_exists
+    OriginalStore ..> NotebookMetadata : ディレクトリ
+    OriginalStore ..> NotebookMetadataGeneration : 世代書込
+    OriginalStore ..> NotebookSummary : ディレクトリ
+    OriginalStore ..> NotebookSummaryGeneration : 世代書込
+    OriginalStore ..> SourceFulltext : ディレクトリ
+    OriginalStore ..> SourceFulltextGeneration : 世代書込
+    OriginalStore ..> SourceContent : ディレクトリ
+    OriginalStore ..> SourceContentGeneration : 世代書込
+
+    Planner ..> NotebookCandidates : 書込
+    Planner ..> NotebookCandidatesUpdated : 書込
+    Planner ..> SourceCandidates : 書込
+    Planner ..> SourceCandidatesUpdated : 書込
+    Planner ..> NotebookPlan : 書込
+    Planner ..> SourcePlan : 書込
+
+    Reporter ..> WorkspaceManager : WS参照
+    Reporter ..> Reports : ensure_exists
+    Reporter ..> PlanReport : 書込
+    Reporter ..> ExecutionReport : 書込
+
+    WorkspaceManager ..> Workspaces : ensure_exists
+    WorkspaceManager ..> Workspace : ensure_exists
+    WorkspaceManager ..> Plans : ensure_exists
+    WorkspaceManager ..> WorkspaceNotebooks : ensure_exists
+    WorkspaceManager ..> WorkspaceNotebook : ensure_exists
+    WorkspaceManager ..> WorkspaceSources : ensure_exists
+    WorkspaceManager ..> Reports : ensure_exists
+    WorkspaceManager ..> WorkspacesFile : 書込
+    WorkspaceManager ..> NotebookListTemp : 読書
+    WorkspaceManager ..> SourceListTemp : 読書
+    WorkspaceManager ..> NotebookList : 書込
+    WorkspaceManager ..> SourceList : 書込
+    WorkspaceManager ..> NotebookRelation : 書込
+    WorkspaceManager ..> NotebookProgress : 書込
+    WorkspaceManager ..> SourceProgress : 書込
